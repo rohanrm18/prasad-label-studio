@@ -350,8 +350,8 @@ function nextGapTest() {
   if (!mode) return endGapTest('Gap test finished. Your settings are restored.');
   S.options.gapMode = mode; persist();
   toast('Gap test: ' + ({ rows: 'fixed gap', gsff: 'GS FF', ff: 'FF' })[mode] + ' — 2 labels');
-  // A fixed test barcode, so the test never uses up numbers from the real sequence.
-  const res = B.print(request('bulk', [{ size: '0', quantity: 2 }], { barcodeMode: 'manual', manualBarcode: '000000' }));
+  // A test barcode naming the method, so each group is readable on the paper and no real numbers are used.
+  const res = B.print(request('bulk', [{ size: '0', quantity: 2 }], { barcodeMode: 'manual', manualBarcode: { rows: 'TEST-FIXED-GAP', gsff: 'TEST-GS-FF', ff: 'TEST-FF' }[mode] }));
   if (res !== 'ok') { endGapTest(''); ask({ title: 'Gap test stopped', body: String(res), ok: 'OK', cancel: false }); }
 }
 function send(r) {
