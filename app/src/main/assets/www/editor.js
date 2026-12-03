@@ -23,7 +23,16 @@ const mono = (t, y, size, x, extra) => txt(t, x == null ? 20 : x, y, 460, size, 
 const head = (y, size) => txt('PRASAD APPARELS', 0, y, 500, size || 30, { bold: true, align: 'center' });
 const noLine = y => txt('No. {BARCODE}', 0, y, 500, 24, { font: 'mono', align: 'center' });
 const bars = (y, h) => mk('barcode', { text: '{BARCODE}', x: 20, y, w: 460, h, showText: false });
-const P = o => ({ page: { w: 50, h: 30 }, objects: o });
+/* Templates are drawn for 50 x 30 mm and then fitted to 48 x 25 mm (the size the vendor suggested for gap detection). */
+const fitTo48x25 = d => ({
+  page: { w: 48, h: 25 },
+  objects: d.objects.map(o => Object.assign({}, o, {
+    x: Math.round(o.x * 0.96), w: Math.round(o.w * 0.96),
+    y: Math.round(o.y * 0.833), h: Math.round(o.h * 0.833),
+    size: o.size ? Math.round(o.size * 0.833) : o.size
+  })).map(o => Object.assign(o, { y: Math.max(0, Math.min(o.y, 250 - o.h)) }))
+});
+const P = o => fitTo48x25({ page: { w: 50, h: 30 }, objects: o });
 
 /* Ready-made templates (50 x 30 mm). {STYLE} {MODEL} {CATEGORY} {COLOUR} {SIZE} {BARCODE} are filled in per label. */
 const TEMPLATES = [
